@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WuWa Team Builder</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --muted:#687080; --text:#20242c;
+  --blue:#3478f6; --blue2:#5b8ff9; --line:#e4e7ed; --green:#2fb673;
+  --purple:#8b5cf6; --gold:#e7a21a; --danger:#ef5350; --shadow:0 10px 30px rgba(28,35,54,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f7f8fb 0%,#eef2f9 100%);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+.app{max-width:980px;margin:auto;padding:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.brand h1{margin:0;font-size:24px;letter-spacing:-.4px}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+.btn.secondary{background:#eef3ff;color:#265bc7}
+.btn.ghost{background:white;color:#333;border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.team{padding:18px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:center}
+.slot{position:relative;text-align:center;padding:8px}
+.avatar{width:88px;height:88px;border-radius:50%;margin:auto;border:4px solid #dbe6ff;background:linear-gradient(135deg,#dfe8ff,#f5f7ff);display:grid;place-items:center;font-weight:800;color:#49607f;font-size:22px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.slot-name{font-weight:800;margin-top:6px}
+.role{font-size:12px;color:var(--muted);margin-top:2px}
+.energy-small{font-size:12px;margin-top:3px;font-weight:800}
+.linkbar{height:4px;margin:0 14px;border-radius:999px;background:repeating-linear-gradient(90deg,#4c7ff0 0 14px,transparent 14px 23px)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi{padding:16px;text-align:center;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .label{color:var(--muted);font-size:12px}
+.kpi .value{font-size:22px;font-weight:800;margin-top:3px}
+.controls{padding:18px}
+.controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fbfcff}
+.panel h3{margin:0 0 10px;font-size:15px}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+.chip{white-space:nowrap;border:0;background:#edf0f7;color:#4a5361;padding:9px 13px;border-radius:999px;cursor:pointer;font-weight:700}
+.chip.active{background:var(--blue);color:white}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:13px 0}
+.row label{font-size:14px;font-weight:650}
+.val{min-width:64px;text-align:right;font-weight:800}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:white;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800;background:#eef3ff;color:#315fc5}
+.summary{padding:18px;background:linear-gradient(135deg,#0f1730,#202b58);color:white}
+.summary-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.summary h2{margin:0;font-size:19px}
+.summary p{margin:4px 0 0;color:#bac6ea;font-size:12px}
+.strategy{margin-top:14px;padding:13px 14px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.06)}
+.strategy strong{display:block;margin-bottom:5px}
+.small{font-size:12px;color:#d3dbf4;line-height:1.45}
+.energy-list{display:grid;gap:10px;margin-top:12px}
+.energy-item{display:grid;grid-template-columns:130px 1fr 52px;align-items:center;gap:10px}
+.energy-item .name{font-size:13px;font-weight:700}
+.bar{height:8px;background:#dfe5ef;border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--blue);border-radius:999px}
+.export{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.footer-note{font-size:11px;color:#7d8594;text-align:center;padding:6px 0 20px}
+@media(max-width:760px){
+  .app{padding:12px}
+  .controls-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi:nth-child(2){border-right:0}
+  .kpi:nth-child(3),.kpi:nth-child(4){border-top:1px solid var(--line)}
+  .energy-item{grid-template-columns:100px 1fr 46px}
+}
+@media(max-width:520px){
+  .topbar{align-items:flex-start}
+  .btn{padding:9px 11px}
+  .avatar{width:74px;height:74px}
+  .slot-name{font-size:14px}
+}
+</style>
+
+<style>
+body{
+  background:
+    radial-gradient(circle at 15% 10%, rgba(88,122,255,.16), transparent 28%),
+    radial-gradient(circle at 85% 15%, rgba(167,104,255,.13), transparent 30%),
+    linear-gradient(135deg,#070b18 0%,#10162b 48%,#070b17 100%);
+  min-height:100vh;
+}
+.app{max-width:1050px;padding:24px 16px 40px}
+.topbar{padding:16px 18px;border:1px solid rgba(255,255,255,.10);border-radius:22px;
+  background:rgba(18,24,45,.72);backdrop-filter:blur(18px);box-shadow:0 14px 50px rgba(0,0,0,.25)}
+.brand h1{color:#fff;font-size:26px;text-shadow:0 0 24px rgba(112,148,255,.28)}
+.brand p{color:#9da9c8}
+.card{background:rgba(248,250,255,.96);box-shadow:0 18px 55px rgba(0,0,0,.22)}
+.team{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(239,244,255,.96));position:relative}
+.team:before{content:"TEAM CONFIGURATION";position:absolute;top:12px;right:18px;
+  font-size:10px;letter-spacing:1.8px;color:#8a94aa;font-weight:800}
+.avatar{box-shadow:0 0 0 7px rgba(255,255,255,.65),0 8px 28px rgba(49,89,170,.16);transition:.2s}
+.slot:hover .avatar{transform:translateY(-4px) scale(1.04);box-shadow:0 0 0 8px rgba(255,255,255,.8),0 14px 35px rgba(49,89,170,.24)}
+.slot-name{font-size:16px}
+.kpis{background:rgba(255,255,255,.72)}
+.kpi .value{background:linear-gradient(90deg,#2869e8,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.controls .panel{background:linear-gradient(145deg,#fff,#f7f9ff);box-shadow:inset 0 1px 0 #fff}
+.panel h3{color:#303747}
+.chip{transition:.18s}
+.chip:hover{transform:translateY(-1px);background:#e1e8fb}
+.chip.active{box-shadow:0 5px 16px rgba(52,120,246,.25)}
+input[type=range]{cursor:pointer}
+.summary{
+  background:
+    radial-gradient(circle at 85% 10%,rgba(139,92,246,.28),transparent 32%),
+    radial-gradient(circle at 10% 100%,rgba(52,120,246,.22),transparent 34%),
+    linear-gradient(135deg,#080d20,#172552 58%,#10152b);
+  border:1px solid rgba(255,255,255,.10)
+}
+.summary h2{font-size:21px}
+.strategy{background:rgba(255,255,255,.075);backdrop-filter:blur(10px)}
+.footer-note{color:#98a4c2}
+.btn{box-shadow:0 7px 20px rgba(52,120,246,.22);transition:.18s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{box-shadow:none}
+@media(max-width:760px){
+  .app{padding:12px 10px 30px}
+  .topbar{padding:14px}
+  .brand h1{font-size:21px}
+}
+</style>
+
+
+<style>
+.creator-credit{
+  position:fixed;
+  top:14px;
+  right:16px;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 11px;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:999px;
+  background:rgba(10,13,24,.58);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:rgba(255,255,255,.55);
+  font:500 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.02em;
+  box-shadow:0 8px 28px rgba(0,0,0,.18);
+}
+.creator-credit a{
+  color:rgba(255,255,255,.86);
+  text-decoration:none;
+  font-weight:650;
+}
+.creator-credit a:hover{color:#fff;text-decoration:underline}
+@media(max-width:600px){
+  .creator-credit{top:9px;right:9px;padding:6px 9px;font-size:11px}
+  .creator-credit span{display:none}
+}
+</style>
+
+
+<style>
+.plan-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.plan-card{border:1px solid var(--line);border-radius:20px;padding:16px;background:#fff;position:relative;overflow:hidden}
+.plan-card.free{background:linear-gradient(145deg,#fff,#f5f8ff)}
+.plan-card.pro{background:linear-gradient(145deg,#10172f,#1b2855);color:#fff;border-color:rgba(255,255,255,.12)}
+.plan-card.pro:after{content:"";position:absolute;width:150px;height:150px;right:-60px;top:-70px;border-radius:50%;background:rgba(139,92,246,.25);filter:blur(10px)}
+.plan-title{font-weight:850;font-size:16px}
+.plan-sub{font-size:12px;color:#748099;margin-top:3px;line-height:1.4}
+.pro .plan-sub{color:#b9c5e8}
+.feature-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.feature{font-size:11px;font-weight:750;border-radius:999px;padding:6px 8px;background:#eef3ff;color:#315fc5}
+.pro .feature{background:rgba(255,255,255,.09);color:#e8edff}
+.premium-panel{margin-top:16px;border:1px solid rgba(139,92,246,.25);border-radius:20px;padding:16px;background:
+radial-gradient(circle at 90% 0%,rgba(139,92,246,.20),transparent 32%),
+linear-gradient(135deg,#10162e,#18234b);color:#fff}
+.premium-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.premium-head h3{margin:0;font-size:17px}
+.locked-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.locked{padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:12px}
+.locked b{display:block;margin-bottom:3px}
+.locked span{color:#b9c5e8}
+.premium-cta{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.premium-price{font-size:13px;color:#cbd5f4}
+.premium-price strong{color:#fff;font-size:16px}
+@media(max-width:650px){
+ .plan-strip{grid-template-columns:1fr}
+ .locked-grid{grid-template-columns:1fr}
+}
+</style>
+
+</head>
+<body>
+
+<div class="creator-credit" aria-label="Creator">
+  <span>Built by</span>
+  <a href="https://x.com/73rd_oguex" target="_blank" rel="noopener noreferrer">@73rd_oguex</a>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Wuthering Waves — Team Builder</h1>
+      <p>Build a 3-resonator team, tune levels, and see an instant strategy snapshot.</p><div style="margin-top:9px"><span class="badge">✦ WUWA LAB</span> <span style="font-size:11px;color:#7e8bab;margin-left:6px">Team theorycrafting interface</span></div>
+    </div>
+    <button class="btn" onclick="resetAll()">Reset</button>
+  </div>
+
+  
+<section class="plan-strip">
+  <div class="plan-card free">
+    <div class="plan-title">🌊 Free — Team Builder</div>
+    <div class="plan-sub">Build and inspect your team without a paywall.</div>
+    <div class="feature-list">
+      <span class="feature">3 Slots</span><span class="feature">Levels</span>
+      <span class="feature">Chains</span><span class="feature">Forte</span>
+      <span class="feature">Energy</span><span class="feature">Synergy</span>
+    </div>
+  </div>
+  <div class="plan-card pro">
+    <div class="plan-title">✦ Echo Analysis — Premium</div>
+    <div class="plan-sub">Get personalized guidance for the characters and levels you actually own.</div>
+    <div class="feature-list">
+      <span class="feature">Recommended Levels</span><span class="feature">Play Strategy</span>
+      <span class="feature">Rotation</span><span class="feature">Investment Priority</span>
+    </div>
+  </div>
+</section>
+
+<section class="card team">
+    <div class="slots" id="slots"></div>
+    <div class="linkbar"></div>
+  </section>
+
+  <section class="card">
+    <div class="kpis">
+      <div class="kpi"><div class="label">Team Power</div><div class="value" id="teamPower">0</div></div>
+      <div class="kpi"><div class="label">Synergy Rate</div><div class="value" id="synergyRate">0%</div></div>
+      <div class="kpi"><div class="label">Synergy Boost</div><div class="value" id="synergyBoost">0%</div></div>
+      <div class="kpi"><div class="label">Energy Flow</div><div class="value" id="energyFlow">0 ER</div></div>
+    </div>
+  </section>
+
+  <section class="card controls">
+    <div class="panel">
+      <h3>Swap / Select Team</h3>
+      <div class="row">
+        <label>Editing slot</label>
+        <select class="select" id="editingSlot" onchange="renderControls()">
+          <option value="0">Slot 1</option><option value="1">Slot 2</option><option value="2">Slot 3</option>
+        </select>
+      </div>
+      <div class="chips" id="charChips"></div>
+      <div class="small" style="margin-top:10px">Tap a character to replace the selected slot.</div>
+    </div>
+
+    <div class="controls-grid" style="margin-top:16px">
+      <div class="panel">
+        <h3>Resonator Details</h3>
+        <div class="row"><label>Resonator Level</label><div class="val" id="levelVal">1</div></div>
+        <input id="level" type="range" min="1" max="90" value="1" oninput="updateState()">
+        <div class="row"><label>Resonance Chain (Inherent)</label><div class="val" id="chainVal">S0</div></div>
+        <input id="chain" type="range" min="0" max="6" value="0" oninput="updateState()">
+        <div class="row"><label>Forte Circuit Level</label><div class="val" id="forteVal">T.1</div></div>
+        <input id="forte" type="range" min="1" max="10" value="1" oninput="updateState()">
+        <div class="row"><label>Weapon Level</label><div class="val" id="weaponVal">1</div></div>
+        <input id="weapon" type="range" min="1" max="90" value="1" oninput="updateState()">
+      </div>
+
+      <div class="panel">
+        <h3>Energy & Rotation</h3>
+        <div id="energyControls"></div>
+        <div class="row"><label>Rotation strictness</label><div class="val" id="rotationVal">50%</div></div>
+        <input id="rotation" type="range" min="0" max="100" value="50" oninput="updateState()">
+        <div class="row"><label>Comfort mode</label><div class="val" id="comfortVal">On</div></div>
+        <input id="comfort" type="range" min="0" max="1" value="1" oninput="updateState()">
+      </div>
+    </div>
+  </section>
+
+  
+<div class="premium-panel">
+  <div class="premium-head">
+    <div>
+      <h3>✦ Echo Analysis — Premium</h3>
+      <div class="small">The free builder tells you what your team looks like. Premium tells you what to do with it.</div>
+    </div>
+    <span class="badge" style="background:rgba(255,255,255,.10);color:#fff">LOCKED</span>
+  </div>
+  <div class="locked-grid">
+    <div class="locked"><b>🎯 Recommended Levels</b><span>Which Resonator deserves your next upgrade.</span></div>
+    <div class="locked"><b>🔄 Play Strategy</b><span>A personalized rotation for your exact setup.</span></div>
+    <div class="locked"><b>🔋 Energy Targets</b><span>Suggested energy goals for the rotation.</span></div>
+    <div class="locked"><b>📈 Investment Priority</b><span>What to upgrade first and why.</span></div>
+  </div>
+  <div class="premium-cta">
+    <div class="premium-price"><strong>$5.99</strong> / 2 months · planned Premium access</div>
+    <button class="btn" onclick="alert('Premium payments will be connected after the free version is online.')">✦ Unlock Echo Analysis</button>
+  </div>
+</div>
+
+<section class="card summary">
+    <div class="summary-head">
+      <div>
+        <h2 id="rotationTitle">Rotation Strategy</h2>
+        <p id="teamLabel">—</p>
+      </div>
+      <span class="badge" style="background:rgba(255,255,255,.1);color:#fff">LIVE</span>
+    </div>
+    <div class="strategy">
+      <strong id="strategyName">Balanced Rotation</strong>
+      <div class="small" id="strategyText">Choose three resonators to generate a tailored team flow.</div>
+    </div>
+    <div style="margin-top:16px;font-weight:800">Energy state</div>
+    <div class="energy-list" id="energyBars"></div>
+    <div class="export">
+      <button class="btn secondary" onclick="copyBuild()">Copy build</button>
+      <button class="btn ghost" onclick="downloadBuild()">Download JSON</button>
+    </div>
+  </section>
+
+  <div class="footer-note">Prototype calculator. Numbers are heuristic UI estimates, not official in-game data.</div>
+</div>
+
+<script>
+const characters = {
+  "Rover":  {role:"Main DPS", element:"Spectro", base:4200, color:"#e6ca71", synergy:["Yinlin","Verina","Shorekeeper"], tags:["dps","spectro"], energy:80},
+  "Yinlin": {role:"Sub DPS / Electro Amp", element:"Electro", base:3600, color:"#b89cf2", synergy:["Rover","Jiyan","Calcharo"], tags:["sub","electro"], energy:70},
+  "Verina": {role:"Global Support / Buff", element:"Spectro", base:3000, color:"#9ad6bd", synergy:["Rover","Yinlin","Jinhsi"], tags:["support","buff"], energy:50},
+  "Jiyan":  {role:"Main DPS", element:"Aero", base:4300, color:"#f0c56b", synergy:["Mortefi","Verina","Shorekeeper"], tags:["dps","aero"], energy:75},
+  "Jinhsi": {role:"Main DPS", element:"Spectro", base:4500, color:"#f0d59b", synergy:["Yuanwu","Zhezhi","Verina"], tags:["dps","spectro"], energy:85},
+  "Changli":{role:"Main / Sub DPS", element:"Fusion", base:4100, color:"#f48b6d", synergy:["Rover","Shorekeeper","Zhezhi"], tags:["dps","fusion"], energy:75},
+  "Shorekeeper":{role:"Support / Crit Buff", element:"Spectro", base:3200, color:"#9cd5ff", synergy:["Rover","Jiyan","Changli"], tags:["support","buff"], energy:65},
+  "Zhezhi": {role:"Sub DPS / Coordinated", element:"Glacio", base:3500, color:"#a6d9ef", synergy:["Jinhsi","Carlo​tta","Lingyang"], tags:["sub","glacio"], energy:70},
+  "Mortefi":{role:"Sub DPS / Off-field", element:"Fusion", base:3400, color:"#da8a8d", synergy:["Jiyan","Calcharo","Encore"], tags:["sub","fusion"], energy:65},
+  "Calcharo":{role:"Main DPS", element:"Electro", base:4050, color:"#9e90d9", synergy:["Yinlin","Shorekeeper","Verina"], tags:["dps","electro"], energy:80}
+};
+let state = {
+  team:["Rover","Yinlin","Verina"],
+  details:{
+    "Rover":{level:8,chain:0,forte:1,weapon:1,energy:80},
+    "Yinlin":{level:70,chain:0,forte:6,weapon:70,energy:70},
+    "Verina":{level:20,chain:0,forte:3,weapon:20,energy:24}
+  },
+  editing:0, rotation:50, comfort:1
+};
+
+function getD(n){ return state.details[n] ||= {level:1,chain:0,forte:1,weapon:1,energy:50}; }
+function initials(n){ return n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(); }
+function renderSlots(){
+  const el=document.getElementById('slots');
+  el.innerHTML=state.team.map((n,i)=>{
+    const c=characters[n], d=getD(n);
+    return `<div class="slot">
+      <div class="avatar" style="border-color:${c.color}55;background:${c.color}22">${initials(n)}</div>
+      <div class="slot-name">${n}</div>
+      <div class="role">${c.role}</div>
+      <div class="energy-small" style="color:${c.color}">${Math.round(d.energy)}%</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">Slot ${i+1}</div>
+    </div>`
+  }).join('');
+}
+function renderChips(){
+  const slot=state.editing, current=state.team[slot];
+  document.getElementById('charChips').innerHTML=Object.keys(characters).map(n=>
+    `<button class="chip ${n===current?'active':''}" onclick="selectChar('${n}')">${n}</button>`
+  ).join('');
+}
+function selectChar(n){
+  state.team[state.editing]=n;
+  getD(n);
+  renderAll(); setControlsFromState();
+}
+function renderControls(){
+  state.editing=+document.getElementById('editingSlot').value;
+  renderChips(); setControlsFromState();
+}
+function setControlsFromState(){
+  const n=state.team[state.editing], d=getD(n);
+  document.getElementById('level').value=d.level;
+  document.getElementById('chain').value=d.chain;
+  document.getElementById('forte').value=d.forte;
+  document.getElementById('weapon').value=d.weapon;
+  document.getElementById('rotation').value=state.rotation;
+  document.getElementById('comfort').value=state.comfort;
+  document.getElementById('levelVal').textContent=d.level;
+  document.getElementById('chainVal').textContent='S'+d.chain;
+  document.getElementById('forteVal').textContent='T.'+d.forte;
+  document.getElementById('weaponVal').textContent=d.weapon;
+  document.getElementById('rotationVal').textContent=state.rotation+'%';
+  document.getElementById('comfortVal').textContent=state.comfort?'On':'Off';
+  document.getElementById('energyControls').innerHTML=state.team.map((name,i)=>{
+    const dd=getD(name);
+    return `<div class="row"><label>${name} Concerto Energy</label><div class="val">${Math.round(dd.energy)}%</div></div>
+      <input type="range" min="0" max="100" value="${dd.energy}" oninput="changeEnergy(${i},this.value)">`;
+  }).join('');
+}
+function changeEnergy(i,val){ getD(state.team[i]).energy=+val; updateState(false); }
+function updateState(sync=true){
+  const n=state.team[state.editing], d=getD(n);
+  if(sync){
+    d.level=+document.getElementById('level').value;
+    d.chain=+document.getElementById('chain').value;
+    d.forte=+document.getElementById('forte').value;
+    d.weapon=+document.getElementById('weapon').value;
+    state.rotation=+document.getElementById('rotation').value;
+    state.comfort=+document.getElementById('comfort').value;
+  }
+  document.getElementById('levelVal').textContent=d.level;
+  document.getElementById('chainVal').textContent='S'+d.chain;
+  document.getElementById('forteVal').textContent='T.'+d.forte;
+  document.getElementById('weaponVal').textContent=d.weapon;
+  document.getElementById('rotationVal').textContent=state.rotation+'%';
+  document.getElementById('comfortVal').textContent=state.comfort?'On':'Off';
+  recalc(); renderSlots(); renderSummary(); if(sync) renderChips();
+}
+function synergyScore(){
+  let matches=0, pairs=0;
+  for(let i=0;i<3;i++) for(let j=i+1;j<3;j++){ pairs++; if(characters[state.team[i]].synergy.includes(state.team[j]) || characters[state.team[j]].synergy.includes(state.team[i])) matches++; }
+  const roleBonus = new Set(state.team.map(n=>characters[n].tags[0])).size>=2 ? 6:0;
+  return Math.min(100, 40 + matches*18 + roleBonus + Math.round((state.rotation-50)*.18));
+}
+function recalc(){
+  let power=0, er=0;
+  state.team.forEach(n=>{
+    const c=characters[n], d=getD(n);
+    power += c.base * (0.35 + d.level/90*0.65) * (0.92 + d.chain*0.03) * (0.9 + d.forte*0.02) * (0.8 + d.weapon/90*0.2);
+    er += d.energy/3;
+  });
+  const syn=synergyScore();
+  const boost=Math.round(Math.max(0,syn-50)*0.65);
+  document.getElementById('teamPower').textContent=Math.round(power).toLocaleString();
+  document.getElementById('synergyRate').textContent=syn+'%';
+  document.getElementById('synergyBoost').textContent=boost+'%';
+  document.getElementById('energyFlow').textContent=er.toFixed(1)+' ER';
+}
+function bestStrategy(){
+  const names=state.team, c=names.map(n=>characters[n]);
+  const hasDps=c.filter(x=>x.tags.includes('dps')).length;
+  const hasSub=c.filter(x=>x.tags.includes('sub')).length;
+  const hasSup=c.filter(x=>x.tags.includes('support')).length;
+  if(hasDps>=1 && hasSub>=1 && hasSup>=1) return ["DPS → Sub DPS → Support","Start with support buffs, rotate to off-field damage, then return to the main DPS during the strongest window."];
+  if(hasDps>=2) return ["Dual-DPS Rotation","Alternate your two damage dealers around cooldowns; use the lower-field-time DPS during downtime and refresh buffs before the burst window."];
+  if(hasSub>=1 && hasSup>=1) return ["Quick-Swap Pressure","Keep swap time short: buff first, drop coordinated/off-field damage, then cycle your strongest active window."];
+  return ["Balanced Rotation","Use short field time swaps and refresh buffs whenever the main damage window opens."];
+}
+function renderSummary(){
+  const names=state.team, strat=bestStrategy();
+  document.getElementById('teamLabel').textContent=names.join('  •  ');
+  document.getElementById('strategyName').textContent=strat[0];
+  document.getElementById('strategyText').textContent=strat[1];
+  document.getElementById('energyBars').innerHTML=names.map(n=>{
+    const d=getD(n), c=characters[n];
+    return `<div class="energy-item"><div class="name">${n}</div><div class="bar"><div class="fill" style="width:${d.energy}%;background:${c.color}"></div></div><div>${Math.round(d.energy)}%</div></div>`;
+  }).join('');
+}
+function renderAll(){
+  renderSlots(); renderChips(); recalc(); setControlsFromState(); renderSummary();
+}
+function resetAll(){
+  state.team=["Rover","Yinlin","Verina"]; state.editing=0; state.rotation=50; state.comfort=1;
+  state.details={"Rover":{level:8,chain:0,forte:1,weapon:1,energy:80},"Yinlin":{level:70,chain:0,forte:6,weapon:70,energy:70},"Verina":{level:20,chain:0,forte:3,weapon:20,energy:24}};
+  document.getElementById('editingSlot').value='0'; renderAll();
+}
+function payload(){
+  return {team:state.team, details:Object.fromEntries(state.team.map(n=>[n,getD(n)])), rotation:state.rotation, comfort:!!state.comfort, generatedAt:new Date().toISOString()};
+}
+function copyBuild(){
+  navigator.clipboard?.writeText(JSON.stringify(payload(),null,2));
+  alert('Build JSON copied.');
+}
+function downloadBuild(){
+  const blob=new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='wuwa-team-build.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+renderAll();
+</script>
+</body>
+</html>
